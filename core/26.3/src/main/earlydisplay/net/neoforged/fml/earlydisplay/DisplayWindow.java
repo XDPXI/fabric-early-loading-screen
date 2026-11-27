@@ -409,6 +409,12 @@ public class DisplayWindow implements ImmediateWindowProvider {
      */
     public void initWindow(@Nullable String mcVersion) throws BackendCreationException {
         long initBegin = System.nanoTime();
+        // Another mod can create Vulkan first, and then the library loader of the game logs a failure
+        try {
+            org.lwjgl.vulkan.VK.destroy();
+        } catch (Throwable ignored) {
+            // Vulkan was never created
+        }
         // Load the native libraries (SDL, OpenGL, shaderc and others) in the same way as the game does
         try {
             NativeLibrariesBootstrap.loadLibraries();
