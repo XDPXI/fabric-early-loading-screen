@@ -60,6 +60,31 @@ final class DeviceContext {
         }
     }
 
+    // Give Iris a config, its context creation mixin throws a NullPointerException before the game starts
+    static void prepareIris() {
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris", false, DeviceContext.class.getClassLoader());
+            Field config = iris.getDeclaredField("irisConfig");
+            config.setAccessible(true);
+            if (config.get(null) == null) {
+                Class<?> configClass = Class.forName("net.irisshaders.iris.config.IrisConfig", true, DeviceContext.class.getClassLoader());
+                java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
+                Object created = configClass.getConstructor(java.nio.file.Path.class, java.nio.file.Path.class)
+                        .newInstance(dir.resolve("iris.properties"), dir.resolve("iris-excluded.json"));
+                try {
+                    configClass.getMethod("initialize").invoke(created);
+                } catch (InvocationTargetException ignored) {
+                    // The defaults are enough for the debug option check
+                }
+                config.set(null, created);
+            }
+        } catch (ClassNotFoundException ignored) {
+            // No Iris
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // Device creation reports the real problem
+        }
+    }
+
     /** Run something that calls RenderPearl on the current thread, and treat this thread as the render thread. */
     static <T> T asRenderThread(Supplier<T> action) {
         try {

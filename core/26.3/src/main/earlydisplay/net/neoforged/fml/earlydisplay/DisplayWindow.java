@@ -433,6 +433,7 @@ public class DisplayWindow implements ImmediateWindowProvider {
         // The early display needs OpenGL, because it must hand its device to the game.
         // The game picks the Vulkan backend only when the user chose it. Then we give up our device and window.
         DeviceContext.prepareSodium();
+        DeviceContext.prepareIris();
         backend = new GlBackend();
         backend.loadLibrary();
         var createdBackend = backend;
